@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI HTML Deck Repair Studio</title>
+  <link rel="stylesheet" href="./src/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="toolbar">
+      <div class="toolbar-group">
+        <div class="brand">
+          <span class="eyebrow">GitHub-Ready Product</span>
+          <h1>AI HTML Deck Repair Studio</h1>
+          <p>将 AI 生成但难以交付的 HTML 演示稿，标准化成可编辑、可演示、可导出 PDF 的 reveal.js / static 双模式 deck。</p>
+        </div>
+        <div class="status-chip" id="statusChip" data-tone="ready">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="statusText">Ready</span>
+        </div>
+      </div>
+
+      <div class="toolbar-group toolbar-actions">
+        <button class="btn" id="loadSampleBtn" type="button">载入示例</button>
+        <button class="btn" id="toggleCodeBtn" type="button">折叠源码</button>
+        <label class="mode-label" for="previewModeSelect">预览模式</label>
+        <select class="mode-select" id="previewModeSelect" aria-label="预览模式">
+          <option value="static">静态兼容模式</option>
+          <option value="reveal">Reveal 模式</option>
+        </select>
+        <button class="btn" id="buildRevealBtn" type="button">转换为 Reveal</button>
+        <button class="btn" id="prevSlideBtn" type="button">上一页</button>
+        <button class="btn" id="nextSlideBtn" type="button">下一页</button>
+        <span class="toolbar-state" id="modeStatus">静态兼容模式</span>
+        <span class="toolbar-state" id="revealBuildStatus">未生成 Reveal</span>
+        <span class="toolbar-state" id="blockEditState">区块编辑：关闭</span>
+        <button class="btn" id="toggleBlockModeBtn" type="button">选择 / 编辑区块</button>
+        <button class="btn" id="exportCurrentBtn" type="button">导出 Reveal HTML</button>
+        <button class="btn" id="exportStaticBtn" type="button">导出静态 HTML</button>
+        <button class="btn btn-primary" id="printPdfBtn" type="button">导出分页 PDF</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="workspace-grid" id="workspaceGrid">
+        <section class="panel code-panel" aria-labelledby="codePanelTitle">
+          <div class="panel-head">
+            <div>
+              <strong id="codePanelTitle">输入 HTML</strong>
+              <p>粘贴原始 AI 生成 HTML。系统先识别分页，再进入静态兼容模式；如需 reveal 版本，请手动点击“转换为 Reveal”。</p>
+            </div>
+            <span class="pill">原始输入</span>
+          </div>
+          <div class="panel-body">
+            <textarea id="rawInput" class="code-input" spellcheck="false" aria-label="Raw HTML input"></textarea>
+          </div>
+        </section>
+
+        <section class="panel preview-panel" aria-labelledby="previewTitle">
+          <div class="panel-head">
+            <div>
+              <strong id="previewTitle">标准化预览</strong>
+              <p>默认优先使用静态兼容模式保证可见与可打印；Reveal 模式只在手动转换成功后启用。</p>
+            </div>
+            <div class="panel-tools">
+              <span class="pill" id="deckSummary">0 slides</span>
+              <span class="pill" id="pageSummary">第 0 / 0 页</span>
+              <span class="pill" id="editModeSummary">文本编辑</span>
+            </div>
+          </div>
+          <div class="panel-body preview-body">
+            <div class="preview-stage">
+              <iframe id="previewFrame" class="preview-frame" title="Deck preview"></iframe>
+              <div class="preview-message" id="previewMessage" role="status" aria-live="polite"></div>
+            </div>
+            <aside class="inspector" aria-labelledby="inspectorTitle">
+              <div class="inspector-head">
+                <strong id="inspectorTitle">区块属性</strong>
+                <p id="selectionMeta">开启区块模式后，选中当前可见页模块即可拖拽、缩放和调整样式。</p>
+              </div>
+              <div class="selection-card">
+                <span class="selection-tag" id="selectionTag">未选择</span>
+                <span class="selection-hint" id="selectionHint">当前仅允许编辑当前可见页中的区块。</span>
+              </div>
+              <form class="inspector-form" id="inspectorForm">
+                <div class="field-grid">
+                  <label class="field"><span>X</span><input id="propLeft" type="number" step="1"></label>
+                  <label class="field"><span>Y</span><input id="propTop" type="number" step="1"></label>
+                  <label class="field"><span>宽度</span><input id="propWidth" type="number" step="1"></label>
+                  <label class="field"><span>高度</span><input id="propHeight" type="number" step="1"></label>
+                </div>
+                <div class="field-grid">
+                  <label class="field"><span>圆角</span><input id="propRadius" type="number" step="1" min="0"></label>
+                  <label class="field"><span>边框宽度</span><input id="propBorderWidth" type="number" step="1" min="0"></label>
+                  <label class="field"><span>透明度</span><input id="propOpacity" type="number" step="0.05" min="0" max="1"></label>
+                  <label class="field"><span>内边距</span><input id="propPadding" type="number" step="1" min="0"></label>
+                </div>
+                <div class="field-grid">
+                  <label class="field"><span>边框颜色</span><input id="propBorderColor" type="color"></label>
+                  <label class="field"><span>背景颜色</span><input id="propBackgroundColor" type="color"></label>
+                </div>
+              </form>
+              <div class="inspector-actions">
+                <button class="btn" id="replaceImageBtn" type="button">替换选中图片</button>
+                <button class="btn" id="clearSelectionBtn" type="button">清除选择</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <input id="imagePicker" type="file" accept="image/*" hidden>
+
+  <script src="./src/normalizer.js"></script>
+  <script src="./src/app.js"></script>
+</body>
+</html>

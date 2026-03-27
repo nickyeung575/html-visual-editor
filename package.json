@@ -1,0 +1,13 @@
+{
+  "name": "ai-html-deck-repair-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Normalize AI-generated HTML slide decks into editable reveal.js presentations.",
+  "scripts": {
+    "start": "npx serve .",
+    "vendor:reveal": "powershell -Command \"New-Item -ItemType Directory -Force vendor\\reveal | Out-Null; Copy-Item -Recurse -Force node_modules\\reveal.js\\dist vendor\\reveal\\dist; Copy-Item -Force node_modules\\reveal.js\\LICENSE vendor\\reveal\\LICENSE\""
+  },
+  "dependencies": {
+    "reveal.js": "^6.0.0"
+  }
+}

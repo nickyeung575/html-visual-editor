@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>友伴 - 面向香港独居长者的 AI 居家照护协同系统</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { deep: { ocean: '#0A1628', bg: '#1B2838', surface: '#0D1B2A', accent: '#48CAE4', highlight: '#00B4D8', primary: '#0A5F8A'}, warm: { amber: '#F5A623', coral: '#FF7E5F', peach: '#FFD4B8', gold: '#D4A853' } } } }
+        }
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --glow-primary: rgba(72, 202, 228, 0.15);
+            --glow-warm: rgba(245, 166, 35, 0.12);
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-hover: rgba(255, 255, 255, 0.06);
+            --text-primary: rgba(255, 255, 255, 0.95);
+            --text-secondary: rgba(255, 255, 255, 0.65);
+            --text-tertiary: rgba(255, 255, 255, 0.4);
+            --slide-pad-x: 48px;
+            --slide-pad-top: 40px;
+            --slide-pad-bottom: 72px;
+            --footer-height: 56px;
+        }
+
+        /* ===== 彻底击碎打印塌陷的万能补丁 ===== */
+        @media print {
+            * { transition: none !important; animation: none !important; }
+            .animate-in, .animate-in-right, .animate-in-left, .animate-scale-in, .pulse-glow, .float-anim {
+                opacity: 1 !important; transform: none !important; animation: none !important; visibility: visible !important;
+            }
+            .slide-wrapper, .reveal .slides section, body, html {
+                height: 648px !important; min-height: 648px !important; display: block !important; overflow: visible !important;
+            }
+            .slide-content, .flex-col {
+                display: block !important; height: auto !important; min-height: auto !important; overflow: visible !important; padding-top: 50px !important;
+            }
+            .flex-1 { flex: none !important; height: auto !important; display: block !important; }
+            .controls-custom { display: none !important; }
+        }
+
+        body { font-family: 'Noto Sans SC', sans-serif; background: linear-gradient(160deg, #060D18 0%, #0D1B2A 40%, #1B2838 70%, #0A1628 100%); margin: 0; padding: 0; height: 100vh; overflow: hidden; }
+        .reveal-viewport { background: transparent !important; }
+        .reveal { font-family: 'Noto Sans SC', sans-serif; color: var(--text-primary); }
+        .reveal .slides { box-shadow: 0 25px 60px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(72,202,228,0.08), inset 0 1px 0 rgba(255,255,255,0.05); border-radius: 12px; background: linear-gradient(160deg, #060D18 0%, #0D1B2A 40%, #162236 70%, #0A1628 100%); overflow: hidden !important; }
+        .reveal .slides section { width: 100%; height: 100% !important; padding: 0; margin: 0; box-sizing: border-box; }
+        .reveal section > h1, .reveal section > h2, .reveal section > h3, .reveal section > h4, .reveal section > p { margin: 0; color: inherit; }
+        .slide-wrapper { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+        .slide-content { flex: 1; display: flex; flex-direction: column; position: relative; z-index: 10; padding: var(--slide-pad-top) var(--slide-pad-x) var(--slide-pad-bottom) var(--slide-pad-x); min-height: 0; overflow: hidden; }
+        .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(72,202,228,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(72,202,228,0.03) 1px, transparent 1px); background-size: 60px 60px; z-index: 0; pointer-events: none; }
+        .bg-noise { position: absolute; inset: 0; opacity: 0.025; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); z-index: 0; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); z-index: 0; pointer-events: none; }
+        .orb-cyan { background: radial-gradient(circle, rgba(72,202,228,0.15) 0%, transparent 70%); }
+        .orb-warm { background: radial-gradient(circle, rgba(245,166,35,0.1) 0%, transparent 70%); }
+        .orb-blue { background: radial-gradient(circle, rgba(10,95,138,0.2) 0%, transparent 70%); }
+        .content-z { z-index: 10; position: relative; }
+        .glass-card { background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 14px; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); margin-bottom: 8px; }
+        .glass-card:hover { background: var(--glass-hover); border-color: rgba(72,202,228,0.2); transform: translateY(-2px); box-shadow: 0 12px 40px -8px rgba(0,0,0,0.4), 0 0 0 1px rgba(72,202,228,0.1); }
+        .glass-card-warm { background: rgba(245,166,35,0.03); backdrop-filter: blur(12px); border: 1px solid rgba(245,166,35,0.12); border-radius: 14px; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); margin-bottom: 8px; }
+        .glass-card-warm:hover { background: rgba(245,166,35,0.06); border-color: rgba(245,166,35,0.25); transform: translateY(-2px); box-shadow: 0 12px 40px -8px rgba(0,0,0,0.4); }
+        .controls-custom { position: fixed; bottom: 24px; right: 24px; display: flex; gap: 12px; z-index: 50; }
+        .nav-btn { background: linear-gradient(135deg, rgba(10,95,138,0.8) 0%, rgba(0,180,216,0.6) 100%); backdrop-filter: blur(10px); color: white; border: 1px solid rgba(72,202,228,0.2); width: 48px; height: 48px; border-radius: 14px; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 20px rgba(0,180,216,0.2); }
+        .nav-btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 8px 30px rgba(0,180,216,0.35); border-color: rgba(72,202,228,0.4); }
+        .nav-btn:disabled { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.05); cursor: not-allowed; box-shadow: none; }
+        .page-footer { position: absolute; bottom: 0; left: 0; right: 0; height: var(--footer-height); display: flex; align-items: center; z-index: 50; padding: 0 var(--slide-pad-x); gap: 12px; }
+        .page-indicator { font-weight: 800; font-size: 1rem; background: linear-gradient(135deg, #48CAE4 0%, #F5A623 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; font-family: 'JetBrains Mono', monospace; letter-spacing: 2px; flex-shrink: 0; }
+        .footer-text { font-size: 0.75rem; font-weight: 400; color: var(--text-secondary); border-left: 2px solid rgba(72,202,228,0.3); padding-left: 12px; line-height: 1.4; text-align: left; letter-spacing: 0.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+        .img-placeholder { background: linear-gradient(160deg, rgba(20,34,52,0.9) 0%, rgba(10,22,40,0.95) 100%); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-secondary); font-weight: 500; overflow: hidden; border: 1px solid rgba(72,202,228,0.12); box-shadow: 0 20px 40px -12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05); }
+        .reveal p, .reveal h1, .reveal h2, .reveal h3, .reveal h4, .reveal h5, .reveal ul, .reveal li { margin: 0; }
+        .display-font { font-family: 'Playfair Display', 'Noto Sans SC', serif; }
+        .text-gradient-cyan { background: linear-gradient(135deg, #48CAE4 0%, #00B4D8 50%, #48CAE4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .text-gradient-warm { background: linear-gradient(135deg, #F5A623 0%, #FF7E5F 50%, #D4A853 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .text-gradient-mixed { background: linear-gradient(135deg, #48CAE4 0%, #F5A623 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .accent-line { width: 48px; height: 3px; background: linear-gradient(90deg, #48CAE4, #F5A623); border-radius: 2px; }
+        .accent-line-long { width: 80px; height: 2px; background: linear-gradient(90deg, rgba(72,202,228,0.8), rgba(245,166,35,0.4), transparent); border-radius: 2px; }
+        .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+        .tag-cyan { background: rgba(72,202,228,0.1); color: #48CAE4; border: 1px solid rgba(72,202,228,0.2); }
+        .tag-warm { background: rgba(245,166,35,0.1); color: #F5A623; border: 1px solid rgba(245,166,35,0.2); }
+        .slide-title { font-size: 2rem; font-weight: 700; color: white; line-height: 1.25; letter-spacing: -0.01em; }
+        .slide-subtitle { font-size: 0.875rem; font-weight: 400; color: var(--text-secondary); line-height: 1.5; }
+        .slide-header { margin-bottom: 24px; flex-shrink: 0; }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeSlideRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes fadeSlideLeft { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 20px rgba(72,202,228,0.15); } 50% { box-shadow: 0 0 40px rgba(72,202,228,0.3); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+        .animate-in { animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 1; } /* 默认改为 1 ，不影响非动画 */
+        .animate-in-right { animation: fadeSlideRight 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 1; }
+        .animate-in-left { animation: fadeSlideLeft 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 1; }
+        .animate-scale-in { animation: scaleIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 1; }
+        .delay-1 { animation-delay: 0.1s; } .delay-2 { animation-delay: 0.2s; } .delay-3 { animation-delay: 0.3s; } .delay-4 { animation-delay: 0.4s; } .delay-5 { animation-delay: 0.5s; } .delay-6 { animation-delay: 0.6s; } .delay-7 { animation-delay: 0.7s; }
+        .float-anim { animation: float 4s ease-in-out infinite; } .pulse-glow { animation: pulseGlow 3s ease-in-out infinite; }
+        .icon-box { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border-radius: 10px; flex-shrink: 0; transition: all 0.3s; }
+        .icon-box-cyan { background: linear-gradient(135deg, rgba(72,202,228,0.15) 0%, rgba(0,180,216,0.08) 100%); border: 1px solid rgba(72,202,228,0.2); }
+        .icon-box-warm { background: linear-gradient(135deg, rgba(245,166,35,0.15) 0%, rgba(255,126,95,0.08) 100%); border: 1px solid rgba(245,166,35,0.2); }
+        .icon-box-sm { width: 34px; height: 34px; border-radius: 9px; } .icon-box-lg { width: 48px; height: 48px; border-radius: 12px; }
+        .icon-circle { width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s; }
+        .icon-circle-lg { width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+
+<div class="reveal" id="main-reveal">
+    <div class="slides" id="slide-container"></div>
+</div>
+
+<script>
+// 这里直接将用户的17页源码嵌入并渲染，以最原生的形式打印
+const rawSource = `
+        <section>
+            <div class="slide-wrapper">
+                <div class="bg-grid"></div>
+                <div class="bg-noise"></div>
+                <div class="orb orb-cyan" style="width:400px;height:400px;top:-120px;right:-80px;"></div>
+                <div class="orb orb-warm" style="width:350px;height:350px;bottom:-80px;left:-50px;"></div>
+
+                <div class="flex-1 flex flex-row items-center content-z px-12 gap-8" style="padding-top:56px; padding-bottom:56px;">
+                    <div class="w-[55%] text-left">
+                        <div class="animate-in"><span class="tag tag-cyan mb-5 inline-block">Youban Care System</span></div>
+                        <h1 class="animate-in delay-1 text-7xl font-black text-white mb-3 leading-[1.08] tracking-tight">友伴</h1>
+                        <div class="animate-in delay-2 accent-line mb-6"></div>
+                        <h3 class="animate-in delay-3 text-[1.4rem] font-medium mb-6 leading-relaxed" style="color: var(--text-primary);">
+                            面向香港独居长者的<br>AI 居家照护协同系统
+                        </h3>
+                        <div class="animate-in delay-4 glass-card p-4 rounded-xl inline-block">
+                            <p class="text-[0.875rem] italic leading-relaxed" style="color: var(--text-secondary);">我们想做的，不是一个设备，<br>而是一套更早发现、更温和介入的照护方式。</p>
+                        </div>
+                    </div>
+                    <div class="w-[45%] h-full flex items-center justify-center">
+                        <div class="animate-scale-in delay-3 w-[320px] h-[360px] img-placeholder relative">
+                            <div class="absolute inset-0 bg-gradient-to-br from-deep-accent/8 via-transparent to-warm-amber/5"></div>
+                            <div class="flex flex-col items-center">
+                                <div class="w-28 h-28 bg-gradient-to-br from-deep-accent/20 to-deep-highlight/10 rounded-full flex items-center justify-center mb-5 pulse-glow float-anim border border-white/10">
+                                    <div class="w-20 h-20 bg-gradient-to-br from-deep-accent/30 to-deep-highlight/15 rounded-full flex items-center justify-center"><i data-lucide="mic" class="w-12 h-12 text-deep-accent"></i></div>
+                                </div>
+                                <span class="text-white font-bold text-base tracking-wider mb-1">友伴 Lite</span>
+                                <span class="text-xs" style="color:var(--text-tertiary);">陪伴身边的语音交互终端</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-footer"><div class="page-indicator">01</div></div>
+            </div>
+        </section>
+
+        <!-- 第 2 页 -->
+        <section>
+            <div class="slide-wrapper">
+                <div class="bg-grid"></div><div class="orb orb-warm" style="width:300px;height:300px;top:-80px;left:-80px;"></div>
+                <div class="slide-content text-left">
+                    <div class="slide-header">
+                        <h2 class="animate-in slide-title mb-1">独居长者的风险</h2>
+                        <p class="animate-in delay-1 slide-subtitle">往往先出现在<span class="text-warm-amber font-semibold">生活规律</span>里，而不是医院里</p>
+                    </div>
+                    <div class="flex flex-row gap-6 flex-1 items-center min-h-0">
+                        <div class="w-[50%] flex flex-col gap-3 h-full justify-center">
+                            <div class="animate-in delay-2 glass-card p-4 flex items-start gap-3"><div class="icon-box icon-box-warm"><i data-lucide="trending-up" class="text-warm-amber w-5 h-5"></i></div><div><h4 class="font-bold text-sm mb-1 text-white">老龄化与慢病压力</h4></div></div>
+                            <div class="animate-in delay-3 glass-card p-4 flex items-start gap-3"><div class="icon-box icon-box-cyan"><i data-lucide="home" class="text-deep-accent w-5 h-5"></i></div><div><h4 class="font-bold text-sm mb-1 text-white">家属距离</h4></div></div>
+                            <div class="animate-in delay-4 glass-card p-4 flex items-start gap-3"><div class="icon-box icon-box-warm"><i data-lucide="activity" class="text-warm-amber w-5 h-5"></i></div><div><h4 class="font-bold text-sm mb-1 text-white">早期微小变化</h4></div></div>
+                            <div class="animate-in delay-5 glass-card p-4 flex items-start gap-3"><div class="icon-box icon-box-cyan"><i data-lucide="users" class="text-deep-accent w-5 h-5"></i></div><div><h4 class="font-bold text-sm mb-1 text-white">社工资源受限</h4></div></div>
+                        </div>
+                        <div class="w-[50%] h-[80%] img-placeholder min-h-0 animate-scale-in delay-4">
+                            <i data-lucide="user" class="w-14 h-14 mb-3 text-deep-accent/50"></i><span class="tracking-wider text-xs" style="color:var(--text-tertiary);">香港独居长者群体洞察</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-footer"><div class="page-indicator">02</div></div>
+            </div>
+        </section>
+
+        <!-- 第 6 页 -->
+        <section>
+            <div class="slide-wrapper">
+                <div class="bg-grid"></div><div class="orb orb-cyan" style="width:400px;height:280px;top:20%;left:50%;transform:translateX(-50%);"></div>
+                <div class="slide-content text-left justify-center">
+                    <div class="slide-header text-center shrink-0">
+                        <span class="animate-in tag tag-cyan mb-3 inline-block">Use Case</span>
+                        <h2 class="animate-in delay-1 slide-title">先用"漏服药"这个场景<br>说明系统怎么真正帮忙</h2>
+                    </div>
+                    <div class="flex flex-col justify-center w-full flex-1 min-h-0">
+                        <div class="animate-in delay-2 relative flex justify-between items-center w-full mb-6 shrink-0">
+                            <!-- icons and blocks for 6 -->
+                            <div class="relative z-10 w-[60px] h-[60px] bg-deep-ocean border-2 border-deep-accent/40 rounded-full flex items-center justify-center shadow-lg"><i data-lucide="clock" class="text-deep-accent w-6 h-6"></i></div>
+                            <div class="relative z-10 w-[60px] h-[60px] bg-deep-ocean border-2 border-white/15 rounded-full flex items-center justify-center shadow-lg"><i data-lucide="box" style="color:var(--text-secondary);" class="w-6 h-6"></i></div>
+                            <div class="relative z-10 w-[72px] h-[72px] bg-gradient-to-br from-deep-accent to-deep-highlight rounded-full flex items-center justify-center shadow-[0_0_30px_rgba(72,202,228,0.35)] border-2 border-white/30"><i data-lucide="cloud" class="text-white w-8 h-8"></i></div>
+                            <div class="relative z-10 w-[60px] h-[60px] bg-deep-ocean border-2 border-warm-amber/40 rounded-full flex items-center justify-center shadow-lg"><i data-lucide="smartphone" class="text-warm-amber w-6 h-6"></i></div>
+                            <div class="relative z-10 w-[60px] h-[60px] bg-gradient-to-br from-warm-coral to-warm-amber rounded-full flex items-center justify-center shadow-lg border-2 border-white/30"><i data-lucide="shield-alert" class="text-white w-6 h-6"></i></div>
+                        </div>
+                        <div class="flex justify-between w-full">
+                            <div class="animate-in delay-3 flex flex-col items-center w-1/5 px-1"><h4 class="font-bold text-center text-white text-xs">到了服药时间</h4></div>
+                            <div class="animate-in delay-4 flex flex-col items-center w-1/5 px-1"><h4 class="font-bold text-center text-white text-xs">药盒未被打开</h4></div>
+                            <div class="animate-in delay-5 flex flex-col items-center w-1/5 px-1"><h4 class="font-bold text-center text-deep-accent text-xs">云端 AI 判断</h4></div>
+                            <div class="animate-in delay-6 flex flex-col items-center w-1/5 px-1"><h4 class="font-bold text-center text-white text-xs">WhatsApp 提醒</h4></div>
+                            <div class="animate-in delay-7 flex flex-col items-center w-1/5 px-1"><h4 class="font-bold text-center text-warm-amber text-xs">连续异常升级</h4></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-footer"><div class="page-indicator">06</div></div>
+            </div>
+        </section>
+
+        <!-- 第 7 页 -->
+        <section>
+            <div class="slide-wrapper">
+                <div class="bg-grid"></div><div class="orb orb-blue" style="width:350px;height:350px;top:0;right:-100px;"></div>
+                <div class="slide-content text-left justify-center">
+                    <div class="slide-header shrink-0">
+                        <span class="animate-in tag tag-cyan mb-2 inline-block">Architecture</span>
+                        <h2 class="animate-in delay-1 slide-title mb-1">友伴通过 <span class="text-gradient-cyan">5 层结构</span>，把"发现问题"变成"有人跟进"</h2>
+                    </div>
+                    <div class="flex flex-col gap-2.5 justify-center flex-1 min-h-0">
+                        <div class="animate-in delay-2 glass-card p-3.5 flex items-center w-full"><div class="icon-box icon-box-sm icon-box-cyan mr-4"><i data-lucide="building" class="text-deep-accent w-4 h-4"></i></div><div><h3 class="text-sm font-bold mb-0.5 text-white">5. 社工端系统层 <span class="text-deep-accent/60 font-normal text-xs">(Care Console)</span></h3></div></div>
+                        <div class="animate-in delay-3 glass-card-warm p-3.5 flex items-center w-[90%]"><div class="icon-box icon-box-sm icon-box-warm mr-4"><i data-lucide="users" class="text-warm-amber w-4 h-4"></i></div><div><h3 class="text-sm font-bold mb-0.5 text-white">4. 家属轻协同层</h3></div></div>
+                        <div class="animate-in delay-4 p-4 flex items-center w-[80%]" style="background:linear-gradient(135deg, rgba(72,202,228,0.12), rgba(0,180,216,0.06)); border: 1px solid rgba(72,202,228,0.3); border-radius:14px;"><div class="icon-box icon-box-cyan mr-4"><i data-lucide="volume-2" class="text-deep-accent w-5 h-5"></i></div><div><span class="tag tag-cyan text-[9px] mb-1">CORE</span><h3 class="text-sm font-bold mb-0.5 text-white">3. 长者侧主动提醒层</h3></div></div>
+                        <div class="animate-in delay-5 glass-card p-3.5 flex items-center w-[70%]"><div class="icon-box icon-box-sm icon-box-cyan mr-4"><i data-lucide="cloud" class="text-deep-accent w-4 h-4"></i></div><div><h3 class="text-sm font-bold mb-0.5 text-white">2. 云端 AI 理解与决策层</h3></div></div>
+                        <div class="animate-in delay-6 glass-card p-3.5 flex items-center w-[60%]"><div class="icon-box icon-box-sm mr-4" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);"><i data-lucide="wifi" style="color:var(--text-tertiary);" class="w-4 h-4"></i></div><div><h3 class="text-sm font-bold mb-0.5 text-white">1. 家庭本地感知层</h3></div></div>
+                    </div>
+                </div>
+                <div class="page-footer"><div class="page-indicator">07</div></div>
+            </div>
+        </section>
+
+`;
+document.getElementById('slide-container').innerHTML = rawSource;
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.js"></script>
+
+<script>
+    Reveal.initialize({
+        width: 1152, height: 648, margin: 0.02, minScale: 0.2, maxScale: 2.0, center: false, hash: false, history: false, transition: 'none', controls: false, progress: false,
+    }).then(() => {
+        lucide.createIcons();
+        if (window.location.search.match(/print-pdf/gi)) {
+            setTimeout(() => { window.print(); }, 1500);
+        } else {
+            setTimeout(() => {
+                alert("这是专用的独立打印版本！点击确定后，会自动切换到纯净版打印视图！然后请按【Crtl + P】打印！");
+                window.location.search = '?print-pdf';
+            }, 3000);
+        }
+    });
+</script>
+
+</body>
+</html>
