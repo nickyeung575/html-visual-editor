@@ -149,7 +149,42 @@
 
   function buildStaticDocument(headHtml, pages, currentIndex) {
     const baseHref = escapeHtml(document.baseURI);
-    return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><base href="' + baseHref + '">' + headHtml + '<style>html,body{margin:0;padding:0;background:#0f1722;overflow:hidden}.static-root{display:flex;align-items:center;justify-content:center;width:100vw;height:100vh;background:linear-gradient(180deg,#09111d,#162233)}.static-page{display:none;position:relative}.static-page.active{display:block}.static-stage{position:relative;transform-origin:top left}.page-frame{position:relative;display:inline-block}.page-frame .controls,.page-frame #prevBtn,.page-frame #nextBtn,.page-frame .nav-btn{display:none !important}@media print{@page{size:16in 9in;margin:0}html,body{background:#fff !important;overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.static-root{display:block !important;width:auto !important;height:auto !important;padding:0 !important;background:#fff !important}.static-page{display:block !important;break-after:page;page-break-after:always}.static-page:last-of-type{break-after:auto;page-break-after:auto}.static-stage{transform:none !important}.page-frame{display:block !important}.page-frame .controls,.page-frame #prevBtn,.page-frame #nextBtn,.page-frame .nav-btn{display:none !important}}</style></head><body><div class="static-root">' + pages + '</div><script>window.__deckPageIndex=' + currentIndex + ';const pages=Array.from(document.querySelectorAll(".static-page"));function syncPages(){pages.forEach((page,index)=>{page.classList.toggle("active",index===window.__deckPageIndex);});fitPages();}function fitPages(){const active=document.querySelector(".static-page.active");if(!active)return;const stage=active.querySelector(".static-stage");const frame=active.querySelector(".page-frame");if(!stage||!frame)return;stage.style.transform="none";const width=Math.max(frame.scrollWidth, frame.offsetWidth);const height=Math.max(frame.scrollHeight, frame.offsetHeight);const padding=32;const availableWidth=Math.max(320, window.innerWidth - padding*2);const availableHeight=Math.max(240, window.innerHeight - padding*2);const scale=Math.min(availableWidth/width, availableHeight/height, 1);stage.style.width=(width*scale)+"px";stage.style.height=(height*scale)+"px";stage.style.transform="scale("+scale+")";}window.__setDeckPage=(index)=>{if(index<0||index>=pages.length)return;window.__deckPageIndex=index;syncPages();};window.addEventListener("resize",fitPages);syncPages();<\/script></body></html>';
+    var inlineCSS = 'html,body{margin:0;padding:0;background:#0f1722;overflow:hidden;width:100%;height:100%}'
+      + '.static-root{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:linear-gradient(180deg,#09111d,#162233)}'
+      + '.static-page{display:none;position:relative}.static-page.active{display:block}'
+      + '.static-stage{position:relative;transform-origin:top center}'
+      + '.page-frame{position:relative;display:inline-block}'
+      + '.page-frame .controls,.page-frame #prevBtn,.page-frame #nextBtn,.page-frame .nav-btn{display:none !important}'
+      + '@media print{@page{size:16in 9in;margin:0}html,body{background:#fff !important;overflow:visible !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+      + '.static-root{display:block !important;width:auto !important;height:auto !important;padding:0 !important;background:#fff !important}'
+      + '.static-page{display:block !important;break-after:page;page-break-after:always}'
+      + '.static-page:last-of-type{break-after:auto;page-break-after:auto}'
+      + '.static-stage{transform:none !important;width:auto !important;height:auto !important}'
+      + '.page-frame{display:block !important}'
+      + '.page-frame .controls,.page-frame #prevBtn,.page-frame #nextBtn,.page-frame .nav-btn{display:none !important}}';
+    var inlineScript = ''
+      + 'window.__deckPageIndex=' + currentIndex + ';'
+      + 'var pages=Array.from(document.querySelectorAll(".static-page"));'
+      + 'function syncPages(){pages.forEach(function(p,i){p.classList.toggle("active",i===window.__deckPageIndex)});fitPages()}'
+      + 'function fitPages(){'
+      +   'var active=document.querySelector(".static-page.active");if(!active)return;'
+      +   'var stage=active.querySelector(".static-stage");var frame=active.querySelector(".page-frame");'
+      +   'if(!stage||!frame)return;'
+      +   'stage.style.transform="none";stage.style.width="auto";stage.style.height="auto";'
+      +   'var w=Math.max(frame.scrollWidth,frame.offsetWidth,1);'
+      +   'var h=Math.max(frame.scrollHeight,frame.offsetHeight,1);'
+      +   'var pad=16;'
+      +   'var aw=Math.max(200,window.innerWidth-pad*2);'
+      +   'var ah=Math.max(150,window.innerHeight-pad*2);'
+      +   'var s=Math.min(aw/w,ah/h);'
+      +   'stage.style.width=Math.round(w*s)+"px";'
+      +   'stage.style.height=Math.round(h*s)+"px";'
+      +   'stage.style.transform="scale("+s+")";'
+      + '}'
+      + 'window.__setDeckPage=function(i){if(i<0||i>=pages.length)return;window.__deckPageIndex=i;syncPages()};'
+      + 'window.addEventListener("resize",fitPages);'
+      + 'syncPages();';
+    return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><base href="' + baseHref + '">' + headHtml + '<style>' + inlineCSS + '</style></head><body><div class="static-root">' + pages + '</div><script>' + inlineScript + '<\/script></body></html>';
   }
   async function loadFrameHtml(html) {
     const nonce = ++state.frameLoadNonce;
@@ -778,6 +813,18 @@
   refs.clearSelectionBtn.addEventListener('click', clearSelection);
   refs.replaceImageBtn.addEventListener('click', replaceSelectedImage);
   refs.inspectorForm.addEventListener('input', handleInspectorInput);
+
+  // ResizeObserver: re-fit iframe content when preview stage resizes (e.g. panel collapse/expand, window resize)
+  if (typeof ResizeObserver !== 'undefined') {
+    var resizeFitTimer = null;
+    new ResizeObserver(function () {
+      clearTimeout(resizeFitTimer);
+      resizeFitTimer = setTimeout(function () {
+        var doc = refs.previewFrame.contentDocument;
+        if (doc) fitStaticPreviewToViewport(doc);
+      }, 80);
+    }).observe(refs.previewFrame.parentElement);
+  }
 
   refs.rawInput.value = SAMPLE_RAW_HTML;
   refs.previewModeSelect.value = 'static';
